@@ -1,24 +1,98 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "errprop"
-version = "0.3.0"
-description = "Small, readable tools for error analysis and propagation; companion module to the error-analysis notebooks."
+version = "1.0.0"
+description = "Readable, SVD-stabilised tools for evaluating, propagating and reporting measurement uncertainty; companion package to the 26-chapter open textbook and 26 worked-solution notebooks of error-analysis."
 readme = "README.md"
-license = { text = "MIT" }
-authors = [{ name = "Yanwei Wang", email = "yanwei.wang@nu.edu.kz" }]
-requires-python = ">=3.9"
-dependencies = ["numpy>=1.22", "scipy>=1.8", "matplotlib>=3.5"]
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "DATA_LICENSE.md"]
+authors = [{ name = "Yanwei Wang", email = "wangyanwei@gmail.com" }]
+keywords = [
+    "error analysis",
+    "uncertainty propagation",
+    "measurement uncertainty",
+    "GUM",
+    "least squares",
+    "maximum likelihood",
+    "block averaging",
+    "Sobol sensitivity",
+    "Monte Carlo",
+    "education",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Education",
+]
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.optional-dependencies]
-notebooks = ["jupyterlab", "nbconvert", "ipykernel"]
-test = ["pytest"]
+plot = ["matplotlib>=3.7"]
+notebooks = ["matplotlib>=3.7", "jupyterlab>=4", "nbconvert>=7", "ipykernel>=6"]
+book = ["jupyter-book>=2.0,<3.0"]
+test = ["pytest>=7"]
+dev = [
+    "pytest>=7",
+    "ruff>=0.5",
+    "matplotlib>=3.7",
+    "pillow>=10",
+    "nbformat>=5",
+    "nbclient>=0.9",
+    "ipykernel>=6",
+]
+
+[project.urls]
+Homepage = "https://github.com/ktwyw/error-analysis"
+Documentation = "https://ktwyw.github.io/error-analysis/"
+Repository = "https://github.com/ktwyw/error-analysis"
+Issues = "https://github.com/ktwyw/error-analysis/issues"
+Validation = "https://github.com/ktwyw/error-analysis/blob/main/docs/VALIDATION.md"
+"Author Profile" = "https://research.nu.edu.kz/en/persons/yanwei-wang/"
 
 [tool.setuptools]
 packages = ["errprop"]
 
+[tool.setuptools.package-data]
+errprop = ["data/*.csv", "data/*.json"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "errprop"]
 pythonpath = ["."]
+addopts = "--doctest-modules"
+filterwarnings = [
+    "error::FutureWarning",
+    "error::DeprecationWarning:errprop.*",
+    "error::RuntimeWarning:errprop.*",
+]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["notebooks/*/*.ipynb", "solutions/*.ipynb", "_build", ".myst"]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF022"]
+ignore = ["E731", "E402", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"docs/*" = ["E501"]
+"tools/*" = ["E501", "E702"]
+"lessons/*.py" = ["E501", "E702", "F401", "F821"]
+"solution_lessons/*.py" = ["E501", "E702", "F401", "F821"]
+"scripts/*" = ["E501", "E702"]
+"tests/*" = ["E501"]

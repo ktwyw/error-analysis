@@ -1,11 +1,12 @@
 # Reading guide
 
-Each chapter of this book is self-contained, but none replaces a good
-textbook. The table maps every chapter to the corresponding chapters or
-sections of four textbooks and to the clauses of the *Guide to the
-Expression of Uncertainty in Measurement* (GUM). A blank cell means the
-source does not treat the topic. The chapters themselves list further
-books and articles; all of them are collected in [References](references.md).
+Each chapter of this book is self-contained, paired with an executed
+worked-solution notebook in `solutions/`, and mapped below to the corresponding
+chapters or sections of four standard textbooks and to the clauses of the
+*Guide to the Expression of Uncertainty in Measurement* (JCGM 100:2008, the GUM)
+and its supplements. A blank cell means the source does not treat the topic.
+Further books and articles cited inside individual chapters are collected in
+[References](references.md).
 
 | Chapter | Taylor | Bevington & Robinson | Fornasini | Rouaud | GUM / JCGM |
 |---|---|---|---|---|---|
@@ -37,40 +38,43 @@ books and articles; all of them are collected in [References](references.md).
 | [26. Mechanical engineering: tolerance stack-up and inspection](../notebooks/part5_examples/26_tolerance_stack_up.ipynb) | 3.3–3.6 |  | E.1 | V | 5.1, 6 |
 
 Numbers are chapters or sections (Taylor, Bevington & Robinson, Fornasini),
-chapter and section letters (Rouaud), or clauses and annexes (GUM).
+chapter and section letters (Rouaud), or clauses and annexes (GUM). For a
+concise undergraduate laboratory companion alongside Taylor, see also I. G.
+Hughes and T. P. A. Hase, *Measurements and their Uncertainties* (Oxford
+University Press, 2010), especially Chapters 2–6 (corresponding to Chapters
+1, 3, 4 and 11 here).
 
-## The four textbooks
+## Core Textbooks and Standards
 
 * **J. R. Taylor**, *An Introduction to Error Analysis: The Study of
   Uncertainties in Physical Measurements*, 2nd ed. (University Science Books,
-  1997). The standard first course: clear, gentle and full of worked
-  examples. Best companion to Parts I and II.
+  1997). Clear, thorough, and rich in worked laboratory examples; ideal
+  companion to Parts I and II.
 * **P. R. Bevington and D. K. Robinson**, *Data Reduction and Error Analysis
   for the Physical Sciences*, 3rd ed. (McGraw-Hill, 2003). Distributions,
-  propagation and, above all, fitting: linear, nonlinear and maximum
-  likelihood. Best companion to Part III.
+  propagation, and above all linear, nonlinear, and maximum-likelihood fitting;
+  ideal companion to Part III.
 * **P. Fornasini**, *The Uncertainty in Physical Measurements: An
   Introduction to Data Analysis in the Physics Laboratory* (Springer, 2008).
-  Strong on instruments, measurement units and the probabilistic foundations,
-  with laboratory experiments in its appendices.
+  Strong on instruments, measurement units, and probabilistic foundations,
+  with laboratory case studies in its appendices.
 * **M. Rouaud**, *Probability, Statistics and Estimation: Propagation of
   Uncertainties in Experimental Measurement* (2017; freely available under a
-  CC BY-NC 4.0 licence). A compact text with many exercises. It is cited here
-  for further reading only; none of its material is reproduced.
+  CC BY-NC 4.0 licence). Cited for further reading only; none of its material
+  is reproduced.
 * **JCGM 100:2008**, *Evaluation of measurement data — Guide to the
-  expression of uncertainty in measurement* (GUM), with its supplements
-  JCGM 101:2008 (Monte Carlo propagation) and JCGM 102:2011 (multivariate
-  models). The international standard for terminology and procedure; free
-  from the BIPM.
+  expression of uncertainty in measurement* (GUM), together with JCGM 101:2008
+  (Monte Carlo propagation) and JCGM 102:2011 (multivariate output models).
 
-## Suggested routes
+## Suggested Routes
 
-* **A first course** (undergraduate laboratory): Chapters 1–4, 11 and 16,
-  with Examples 20 and 25. Read alongside Taylor.
+* **A first laboratory course** (undergraduate): Chapters 1–4, 11 and 16,
+  with Examples 20 and 25 (and their worked solutions in `solutions/`).
 * **Statistics for experimenters**: Part II (Chapters 5–10), then
   Chapters 14 and 15, with Example 24.
 * **Fitting and data analysis** (graduate): Chapters 11–15 and 17, with
-  Examples 22 and 24. Read alongside Bevington & Robinson.
+  Examples 22 and 24.
 * **Engineering uncertainty analysis**: Chapters 2, 3, 12, 18 and 19, with
   Examples 21 and 26.
-* **Computational science**: Chapters 10, 17 and 19, with Example 23.
+* **Computational science and molecular simulation**: Chapters 10, 17 and 19,
+  with Example 23.

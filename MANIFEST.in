@@ -1,0 +1,12 @@
+include LICENSE
+include DATA_LICENSE.md
+include CITATION.cff
+include CHANGELOG.md
+include CONTRIBUTING.md
+include README.md
+include myst.yml
+include requirements.txt
+recursive-include errprop *.py *.csv *.json
+recursive-include data *.csv *.json
+recursive-include docs *.md *.py *.png *.gif *.svg
+recursive-include tests *.py

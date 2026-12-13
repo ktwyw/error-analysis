@@ -1,8 +1,8 @@
-"""Least-squares fitting with parameter covariance.
+"""Linear least-squares fitting with SVD-stabilised parameter covariance.
 
-Only linear least squares is implemented here, in closed form, so that every
-step can be followed.  For nonlinear models use ``scipy.optimize.curve_fit``,
-which returns the same kind of covariance matrix.
+Solves weighted and unweighted linear least squares directly on the whitened
+design matrix ``W^(1/2) A`` by thin singular-value decomposition so that the
+condition number is never squared by forming ``A^T W A``.
 """
 
 from __future__ import annotations
@@ -11,46 +11,69 @@ from dataclasses import dataclass
 
 import numpy as np
 
-__all__ = ["general_linear_fit", "linear_fit", "LineFit"]
+__all__ = ["LineFit", "general_linear_fit", "linear_fit"]
 
 
 def general_linear_fit(A, y, sigma=None):
-    """Weighted linear least squares for a model ``y = A @ beta``.
+    """Weighted linear least squares for ``y = A @ beta`` via thin SVD.
 
     Parameters
     ----------
     A : ndarray, shape (N, p)
         Design matrix; column ``j`` is the j-th basis function evaluated at
-        the data points.
+        the ``N`` data points.
     y : ndarray, shape (N,)
-    sigma : ndarray, shape (N,), optional
-        Standard uncertainties of ``y``.  If omitted, all points get equal
-        weight and the covariance is scaled by the residual variance.
+        Observed responses.
+    sigma : ndarray or float, optional
+        Standard uncertainties of ``y``. If omitted, all points receive equal
+        weight and ``cov`` is scaled by the residual variance ``RSS / (N - p)``.
 
     Returns
     -------
     beta : ndarray, shape (p,)
     cov : ndarray, shape (p, p)
     chi2 : float
-        ``sum(((y - A beta) / sigma)**2)``, or the residual sum of squares
+        ``sum(((y - A @ beta) / sigma)**2)``, or the residual sum of squares
         when ``sigma`` is omitted.
     dof : int
     """
-    A = np.asarray(A, dtype=float)
-    y = np.asarray(y, dtype=float)
-    N, p = A.shape
+    A_arr = np.asarray(A, dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    if A_arr.ndim != 2:
+        raise ValueError(f"A must be a 2-D matrix, got shape {A_arr.shape}")
+    N, p = A_arr.shape
+    if p < 1 or N < p:
+        raise ValueError(f"require N >= p >= 1, got N={N}, p={p}")
+    if y_arr.shape != (N,):
+        raise ValueError(f"y must have shape ({N},), got {y_arr.shape}")
+    if not (np.all(np.isfinite(A_arr)) and np.all(np.isfinite(y_arr))):
+        raise ValueError("A and y must contain only finite numbers")
+
     dof = N - p
     if sigma is None:
-        w = np.ones(N)
+        if dof <= 0:
+            raise ValueError("unweighted fit requires N > p so residual variance has dof > 0")
+        s_inv = np.ones(N, dtype=float)
     else:
-        w = 1.0 / np.asarray(sigma, dtype=float) ** 2
-    AtWA = A.T @ (w[:, None] * A)
-    cov = np.linalg.inv(AtWA)
-    beta = cov @ (A.T @ (w * y))
-    r = y - A @ beta
-    chi2 = float(np.sum(w * r**2))
+        sig_arr = np.broadcast_to(np.asarray(sigma, dtype=float), (N,))
+        if not np.all(np.isfinite(sig_arr)) or np.any(sig_arr <= 0.0):
+            raise ValueError("sigma must contain finite strictly positive uncertainties")
+        s_inv = 1.0 / sig_arr
+
+    Aw = s_inv[:, None] * A_arr
+    yw = s_inv * y_arr
+    U, s, Vt = np.linalg.svd(Aw, full_matrices=False)
+    tol = max(N, p) * np.finfo(float).eps * (float(s[0]) if s.size else 0.0)
+    if s.size < p or np.any(s <= tol):
+        raise np.linalg.LinAlgError("design matrix is numerically rank-deficient")
+
+    beta = Vt.T @ ((U.T @ yw) / s)
+    cov = (Vt.T / (s**2)) @ Vt
+    cov = 0.5 * (cov + cov.T)
+    r = y_arr - A_arr @ beta
+    chi2 = float(np.sum((s_inv * r) ** 2))
     if sigma is None:
-        cov = cov * chi2 / dof
+        cov = cov * (chi2 / dof)
     return beta, cov, chi2, dof
 
 
@@ -68,93 +91,87 @@ class LineFit:
     y: np.ndarray
 
     @property
-    def u_intercept(self):
-        return float(np.sqrt(self.cov[0, 0]))
+    def u_intercept(self) -> float:
+        return float(np.sqrt(max(0.0, float(self.cov[0, 0]))))
 
     @property
-    def u_slope(self):
-        return float(np.sqrt(self.cov[1, 1]))
+    def u_slope(self) -> float:
+        return float(np.sqrt(max(0.0, float(self.cov[1, 1]))))
 
     @property
-    def correlation(self):
+    def correlation(self) -> float:
         """Correlation coefficient between intercept and slope."""
-        return float(self.cov[0, 1] / np.sqrt(self.cov[0, 0] * self.cov[1, 1]))
+        denom = float(self.cov[0, 0]) * float(self.cov[1, 1])
+        if denom <= 0.0:
+            return float("nan")
+        rho = float(self.cov[0, 1] / np.sqrt(denom))
+        return float(np.clip(rho, -1.0, 1.0))
 
     @property
-    def chi2_red(self):
-        """Reduced chi-square (meaningful only for a weighted fit)."""
-        return self.chi2 / self.dof if self.weighted else float("nan")
+    def chi2_red(self) -> float:
+        """Reduced chi-square (defined for weighted fits with ``dof > 0``)."""
+        return self.chi2 / self.dof if (self.weighted and self.dof > 0) else float("nan")
 
     @property
-    def residual_std(self):
-        """Scatter of the points about the line, ``sqrt(RSS / (N - 2))``.
-
-        For an unweighted fit this is the estimate of the y-uncertainty of a
-        single point."""
+    def residual_std(self) -> float:
+        """Scatter of the points about the line, ``sqrt(RSS / (N - 2))``."""
+        if self.dof <= 0:
+            return float("nan")
         r = self.residuals
         return float(np.sqrt(np.sum(r**2) / self.dof))
 
     @property
-    def residuals(self):
+    def residuals(self) -> np.ndarray:
         return self.y - (self.intercept + self.slope * self.x)
 
     def predict(self, x0):
-        """Fitted value and its standard uncertainty at ``x0``.
+        """Fitted value and its standard uncertainty at ``x0`` (including covariance)."""
+        x0_arr = np.asarray(x0, dtype=float)
+        y0 = self.intercept + self.slope * x0_arr
+        var = self.cov[0, 0] + 2.0 * x0_arr * self.cov[0, 1] + (x0_arr**2) * self.cov[1, 1]
+        return y0, np.sqrt(np.maximum(var, 0.0))
 
-        The uncertainty includes the covariance between intercept and slope,
-        ``u^2 = C_aa + 2 x0 C_ab + x0^2 C_bb``.
-        """
-        x0 = np.asarray(x0, dtype=float)
-        y0 = self.intercept + self.slope * x0
-        var = self.cov[0, 0] + 2 * x0 * self.cov[0, 1] + x0**2 * self.cov[1, 1]
-        return y0, np.sqrt(var)
-
-    def __str__(self):
+    def __str__(self) -> str:
         s = (
             f"intercept = {self.intercept:.6g} +/- {self.u_intercept:.2g}\n"
             f"slope     = {self.slope:.6g} +/- {self.u_slope:.2g}\n"
             f"correlation(intercept, slope) = {self.correlation:+.3f}\n"
         )
         if self.weighted:
-            s += f"chi2 / dof = {self.chi2:.2f} / {self.dof} = {self.chi2_red:.2f}"
+            if self.dof > 0:
+                s += f"chi2 / dof = {self.chi2:.2f} / {self.dof} = {self.chi2_red:.2f}"
+            else:
+                s += f"chi2 = {self.chi2:.2f}  (dof = {self.dof})"
         else:
             s += f"residual standard deviation = {self.residual_std:.3g}  (dof = {self.dof})"
         return s
 
 
-def linear_fit(x, y, sigma=None, scale_cov=False):
-    """Straight-line least-squares fit ``y = a + b x``.
+def linear_fit(x, y, sigma=None, scale_cov: bool = False) -> LineFit:
+    """Straight-line least-squares fit ``y = a + b x``."""
+    x_arr = np.asarray(x, dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    if x_arr.ndim != 1 or y_arr.ndim != 1 or x_arr.shape != y_arr.shape:
+        raise ValueError("x and y must be 1-D sequences of the same length")
+    if x_arr.size < 2:
+        raise ValueError("linear_fit requires at least two data points")
+    if (sigma is None or scale_cov) and x_arr.size <= 2:
+        raise ValueError("estimating or scaling covariance from residuals requires at least three points")
 
-    Parameters
-    ----------
-    x, y : array_like
-    sigma : array_like or float, optional
-        Standard uncertainties of ``y``.  Without them the fit is unweighted
-        and the parameter uncertainties are based on the scatter of the
-        points about the line.
-    scale_cov : bool
-        For a weighted fit, multiply the covariance by ``chi2 / dof``.  Use
-        this when ``sigma`` gives only the relative weights of the points.
-
-    Returns
-    -------
-    LineFit
-    """
-    x = np.asarray(x, dtype=float)
-    y = np.asarray(y, dtype=float)
+    sig_arr = None
     if sigma is not None:
-        sigma = np.broadcast_to(np.asarray(sigma, dtype=float), y.shape)
-    A = np.column_stack([np.ones_like(x), x])
-    beta, cov, chi2, dof = general_linear_fit(A, y, sigma)
-    if sigma is not None and scale_cov:
-        cov = cov * chi2 / dof
+        sig_arr = np.broadcast_to(np.asarray(sigma, dtype=float), y_arr.shape)
+    A = np.column_stack([np.ones_like(x_arr), x_arr])
+    beta, cov, chi2, dof = general_linear_fit(A, y_arr, sig_arr)
+    if sig_arr is not None and scale_cov:
+        cov = cov * (chi2 / dof)
     return LineFit(
         intercept=float(beta[0]),
         slope=float(beta[1]),
         cov=cov,
         chi2=chi2,
         dof=dof,
-        weighted=sigma is not None,
-        x=x,
-        y=y,
+        weighted=sig_arr is not None,
+        x=x_arr,
+        y=y_arr,
     )

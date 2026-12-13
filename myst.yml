@@ -1,24 +1,31 @@
 version: 1
 project:
   title: Error analysis and propagation across disciplines
-  description: Evaluating, propagating and reporting uncertainty, with executed notebooks and examples.
-  keywords: [error analysis, uncertainty propagation, measurement uncertainty, least squares, maximum likelihood]
+  description: Evaluating, propagating and reporting measurement uncertainty, with 26 executed chapters, 26 worked-solution notebooks, and the errprop package.
+  keywords: [error analysis, uncertainty propagation, measurement uncertainty, GUM, least squares, maximum likelihood, block averaging, Sobol sensitivity]
   authors:
     - name: Yanwei Wang
+      email: wangyanwei@gmail.com
       orcid: 0000-0002-8488-9833
+      url: https://research.nu.edu.kz/en/persons/yanwei-wang/
       affiliations:
-        - School of Engineering, Nazarbayev University
+        - School of Engineering, Nazarbayev University, Astana, Kazakhstan
   github: https://github.com/ktwyw/error-analysis
   license:
     content: CC-BY-4.0
     code: MIT
   exclude:
     - README.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
     - DATA_LICENSE.md
     - _build/**
   toc:
     - file: docs/intro.md
     - file: docs/reading_guide.md
+    - file: docs/notation.md
+    - file: docs/THEORY.md
+    - file: docs/VALIDATION.md
     - title: "Part I. Measurement and uncertainty"
       children:
         - file: notebooks/part1_measurement/01_measurement_and_uncertainty.ipynb
@@ -55,6 +62,34 @@ project:
         - file: notebooks/part5_examples/24_radioactive_decay_counts.ipynb
         - file: notebooks/part5_examples/25_calibration_curve_detection_limit.ipynb
         - file: notebooks/part5_examples/26_tolerance_stack_up.ipynb
+    - title: "Worked Solutions"
+      children:
+        - file: solutions/01_solutions.ipynb
+        - file: solutions/02_solutions.ipynb
+        - file: solutions/03_solutions.ipynb
+        - file: solutions/04_solutions.ipynb
+        - file: solutions/05_solutions.ipynb
+        - file: solutions/06_solutions.ipynb
+        - file: solutions/07_solutions.ipynb
+        - file: solutions/08_solutions.ipynb
+        - file: solutions/09_solutions.ipynb
+        - file: solutions/10_solutions.ipynb
+        - file: solutions/11_solutions.ipynb
+        - file: solutions/12_solutions.ipynb
+        - file: solutions/13_solutions.ipynb
+        - file: solutions/14_solutions.ipynb
+        - file: solutions/15_solutions.ipynb
+        - file: solutions/16_solutions.ipynb
+        - file: solutions/17_solutions.ipynb
+        - file: solutions/18_solutions.ipynb
+        - file: solutions/19_solutions.ipynb
+        - file: solutions/20_solutions.ipynb
+        - file: solutions/21_solutions.ipynb
+        - file: solutions/22_solutions.ipynb
+        - file: solutions/23_solutions.ipynb
+        - file: solutions/24_solutions.ipynb
+        - file: solutions/25_solutions.ipynb
+        - file: solutions/26_solutions.ipynb
     - file: docs/references.md
 site:
   template: book-theme

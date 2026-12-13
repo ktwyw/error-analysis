@@ -1,15 +1,16 @@
 cff-version: 1.2.0
-message: "If you use this material, please cite it as below."
+message: "If you use this book or the errprop package in teaching or research, please cite it as below."
 type: software
-title: "Error analysis and propagation across disciplines: notebooks, examples and the errprop module"
-version: 0.3.0
-date-released: 2026-11-12
+title: "Error analysis and propagation across disciplines: an open textbook of 26 chapters, 26 worked-solution notebooks and the errprop package"
+version: 1.0.0
+date-released: 2026-12-12
 authors:
   - family-names: Wang
     given-names: Yanwei
     orcid: "https://orcid.org/0000-0002-8488-9833"
-    email: yanwei.wang@nu.edu.kz
-    affiliation: "Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev University, Astana, Kazakhstan"
+    email: wangyanwei@gmail.com
+    affiliation: "School of Engineering, Nazarbayev University, Astana, Kazakhstan"
+    website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
 repository-code: "https://github.com/ktwyw/error-analysis"
 url: "https://ktwyw.github.io/error-analysis/"
 license:
@@ -19,18 +20,21 @@ keywords:
   - error analysis
   - uncertainty propagation
   - measurement uncertainty
+  - GUM
   - least-squares fitting
   - block averaging
   - maximum likelihood
   - counting statistics
+  - Sobol sensitivity
   - numerical error
   - education
 abstract: >-
-  An open book of 26 executed Jupyter notebooks, with a small Python module,
-  on evaluating, propagating and reporting uncertainty: measurement and
-  instruments, probability and statistics, linear, nonlinear and
-  maximum-likelihood fitting, correlated data, sensitivity analysis and
-  numerical error, with worked examples from physics, chemistry, chemical
-  and mechanical engineering, nuclear physics, analytical chemistry and
-  molecular simulation. Every chapter is mapped to the standard textbooks
-  and to the GUM.
+  An open textbook of 26 executed Jupyter notebooks, paired with 26 executed
+  worked-solution notebooks and the SVD-stabilised errprop Python package, on
+  evaluating, propagating and reporting measurement uncertainty: instruments,
+  probability and statistics, linear, nonlinear and maximum-likelihood fitting,
+  correlated simulation data, global sensitivity analysis and numerical error,
+  with worked examples across physics, chemistry, chemical and mechanical
+  engineering, nuclear physics, analytical chemistry and molecular simulation.
+  Every chapter is mapped to Taylor, Bevington & Robinson, Fornasini, Rouaud
+  and JCGM 100:2008 (the GUM), and validated across a 3-tier test suite.

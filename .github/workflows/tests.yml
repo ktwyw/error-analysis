@@ -5,16 +5,102 @@ on:
     branches: [main]
   pull_request:
 
+env:
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+
 jobs:
-  test:
+  minimal-wheel:
+    name: Minimal NumPy/SciPy wheel (no matplotlib/cycler)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build wheel and test headless runtime outside repo checkout
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel --outdir dist
+          python -m venv /tmp/pure-env
+          /tmp/pure-env/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/pure-env/bin/python - << 'PY'
+          import sys
+          import numpy as np
+          import errprop as ep
+
+          assert "matplotlib" not in sys.modules
+          assert ep.__version__ == "1.0.0"
+          md = ep.load_lj_md()
+          assert md["time"].shape == (40000,)
+          y, uy = ep.propagate(lambda a, b: a + b, [10.0, 4.0], [0.3, 0.4])
+          assert abs(y - 14.0) < 1e-12 and abs(uy - 0.5) < 1e-8
+          fit = ep.linear_fit([0.0, 1.0, 2.0, 3.0], [1.0, 3.0, 5.0, 7.0], sigma=0.1)
+          assert abs(fit.slope - 2.0) < 1e-12
+          assert "matplotlib" not in sys.modules
+          print("Minimal wheel check passed in isolated /tmp environment.")
+          PY
+
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[test]"
-      - run: pytest -q
+      - name: Install
+        run: python -m pip install --upgrade pip && pip install -e ".[dev]"
+      - name: Unit tests, hygiene gates, and doctests
+        run: pytest -q
+        env:
+          MPLBACKEND: Agg
+
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: 3-tier stratified validation against GUM, NIST StRD, and SciPy
+        run: python docs/validate.py --no-write --strict
+
+  notebooks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["0[1-5]", "0[6-9]", "1[0-4]", "1[5-9]", "2[0-3]", "2[4-6]"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Verify source-to-notebook sync and execute shard (${{ matrix.shard }}) in fresh single-threaded BLAS kernels
+        env:
+          MPLBACKEND: Agg
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          python tools/build_notebooks.py --check
+          python tools/check_notebooks.py --execute --pattern "${{ matrix.shard }}_*.ipynb"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
