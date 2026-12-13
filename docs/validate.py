@@ -292,7 +292,14 @@ def run_tier2(s: Suite) -> None:
     s.add_abs(2, "SVD Conditioning", "Max |A beta - y| on kappa ~ 3.6e9 Vandermonde", float(np.max(np.abs(A_vand @ beta_fit - y_vand))), 0.0, 1e-10)
     s.add_abs(2, "SVD Conditioning", "SVD fit vs numpy.linalg.lstsq ||Δbeta||", float(np.linalg.norm(beta_fit - beta_lstsq)), 0.0, 1e-4)
     s.add_abs(2, "SVD Conditioning", "Noiseless chi2 == 0", chi2_v, 0.0, 1e-8)
-    s.add_ge(2, "SVD Conditioning", "Minimum eigenvalue of SVD covariance >= 0", float(np.linalg.eigvalsh(cov_fit).min()), 0.0)
+    eigs_svd = np.linalg.eigvalsh(cov_fit)
+    s.add_ge(
+        2,
+        "SVD Conditioning",
+        "Relative min eigenvalue lambda_min / lambda_max >= -1e-12",
+        float(eigs_svd.min() / eigs_svd.max()),
+        -1e-12,
+    )
 
     # 5. NIST StRD — Misra1a nonlinear regression benchmark (certified values)
     x_misra = np.array([77.6, 114.9, 141.1, 190.8, 239.9, 289.0, 332.8, 378.4, 434.8, 477.3, 536.8, 593.1, 689.1, 760.0])

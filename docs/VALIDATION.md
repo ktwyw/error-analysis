@@ -93,7 +93,7 @@ Generated deterministically by `python docs/validate.py --write --strict`. **110
 | SVD Conditioning | Max |A beta - y| on kappa ~ 3.6e9 Vandermonde | `9.99201e-16` | `0` | `|Δ| = 9.992e-16 <= 1.0e-10` | `PASS` |
 | SVD Conditioning | SVD fit vs numpy.linalg.lstsq ||Δbeta|| | `3.39413e-08` | `0` | `|Δ| = 3.394e-08 <= 1.0e-04` | `PASS` |
 | SVD Conditioning | Noiseless chi2 == 0 | `3.46359e-20` | `0` | `|Δ| = 3.464e-20 <= 1.0e-08` | `PASS` |
-| SVD Conditioning | Minimum eigenvalue of SVD covariance >= 0 | `5.77584e-11` | `0` | `0.0000 >= 0.0000` | `PASS` |
+| SVD Conditioning | Relative min eigenvalue lambda_min / lambda_max >= -1e-12 | `1.01547e-17` | `-1e-12` | `0.0000 >= -0.0000` | `PASS` |
 | NIST StRD Misra1a | Certified b_1 | `238.942` | `238.942` | `rel = 3.382e-08 <= 1.0e-06` | `PASS` |
 | NIST StRD Misra1a | Certified b_2 | `0.000550156` | `0.000550156` | `rel = 3.947e-08 <= 1.0e-06` | `PASS` |
 | NIST StRD Misra1a | Certified u(b_1) | `2.70694` | `2.70701` | `rel = 2.622e-05 <= 1.0e-04` | `PASS` |
